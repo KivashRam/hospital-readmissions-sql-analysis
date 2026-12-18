@@ -3,10 +3,9 @@
 **Status:** In progress. Data profiling, cleaning, headline rates and Finding 1 complete; Findings 2–3 and Power BI dashboard next.
 
 ## Business question
-The first encounter characteristic associated with readmission amount patients is number of prior inpatient, with 
-injury, circulatory and diabetes being the leaders in readmission rate this allows hospitals increase awareness of the readmission risk with those patients allowing them to focus on the logistics and health providers can use this information as indicator of those who need coverage.
+Which encounter characteristics are associated with 30-day readmission among diabetic hospital patients? Readmissions are costly for hospitals and health plans, so identifying higher-risk groups helps target planning for discharge and follow-up care.
 ## Data
-- **Diabetes 130-US Hospitals (1999–2008)**, UCI Machine Learning Repository, CC BY 4.0. [link]
+- **Diabetes 130-US Hospitals (1999–2008)**, UCI Machine Learning Repository, CC BY 4.0. [https://archive.ics.uci.edu/dataset/296/diabetes+130-us+hospitals+for+years+1999-2008]
 - 101,766 encounters · 71,518 patients · 50 columns. One row = one hospital encounter.
 - Raw data is not included. Download from UCI into `data/raw/`.
 - Citation: Clore, J., Cios, K., DeShazo, J., & Strack, B. (2014). Diabetes 130-US Hospitals for Years 1999-2008 [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5230J.
@@ -20,6 +19,7 @@ flowchart LR
     L --> V
     V --> F[04_findings.sql]
 ```
+
 ## Data profile (before cleaning)
 | Check | Result |
 |---|---|
@@ -49,7 +49,8 @@ results table's totals checked against the cohort (e.g., 99,343 encounters / 11,
 | Eligible (excl. expired/hospice) | 11.4% | 11,314 / 99,343 |
 | First eligible encounter per patient | 9.0% | 6,285 / 69,990 |
 | Repeat encounters | 17.1% | 5,029 / 29,353 |
-Patients who have prior stays likely have underlying illness or may lack proper access to outpatient care.
+
+Repeat encounters were readmitted at nearly twice the rate of first encounters (17.1% vs. 9.0%): a minority of frequent patients accounts for a disproportionate share of readmissions.
 
 
 ## Finding 1: Prior-year hospital stays
@@ -60,9 +61,11 @@ Patients who have prior stays likely have underlying illness or may lack proper 
 | 2 | 7,300 | 17.9% | 1.57× |
 | 3 | 3,271 | 21.0% | 1.85× |
 | 4+ | 3,543 | 31.4% | 2.75× |
+
 Encounters with no prior-year inpatient stays had an 8.6% 30-day readmission rate (n=66,245), rising steadily to 21.0% with 3 prior stays (n=3,271)   
 and 31.4% with 4+ (n=3,543), 2.75× the overall rate. The gradient held when each patient was counted once (8.1% → 29.3%,                              
-though the top buckets are smaller: n=463 and 433).                                                                                                   
+though the top buckets are smaller: n=463 and 433).                                                                                        
+
 ## Limitations
 - Associations, not causes. Prior stays and readmission likely share underlying causes (illness severity, access to care).
 - No date column: "first encounter" assumes encounter IDs increase over time.
