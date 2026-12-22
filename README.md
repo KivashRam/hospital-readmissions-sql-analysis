@@ -1,6 +1,6 @@
 # Hospital 30-Day Readmissions Analysis (SQL)
 
-**Status:** In progress. Data profiling, cleaning, headline rates and Finding 1-3 complete; Excel and Power BI dashboard next.
+**Status:** In progress. Data profiling, cleaning, headline rates and Findings 1-3 complete; Excel and Power BI dashboard next.
 
 ## Key findings
 - **Prior hospital stays were the strongest signal:** 8.6% of encounters with no prior-year stays were readmitted vs. 31.4% with 4+, about 3.7×.
@@ -14,7 +14,7 @@ The first two patterns held when each patient was counted only once (first eligi
 Which encounter characteristics are associated with 30-day readmission among diabetic hospital patients? Readmissions are costly for hospitals and health plans, so identifying higher-risk groups helps target planning for discharge and follow-up care.
 
 ## Data
-- **Diabetes 130-US Hospitals (1999–2008)**, UCI Machine Learning Repository, CC BY 4.0. [https://archive.ics.uci.edu/dataset/296/diabetes+130-us+hospitals+for+years+1999-2008]
+- **Diabetes 130-US Hospitals (1999–2008)**, UCI Machine Learning Repository, CC BY 4.0. https://archive.ics.uci.edu/dataset/296/diabetes+130-us+hospitals+for+years+1999-2008
 - 101,766 encounters · 71,518 patients · 50 columns. One row = one hospital encounter.
 - Raw data is not included. Download from UCI into `data/raw/`.
 - Citation: Clore, J., Cios, K., DeShazo, J., & Strack, B. (2014). Diabetes 130-US Hospitals for Years 1999-2008 [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5230J.
@@ -89,6 +89,7 @@ though the top buckets are smaller: n=463 and 433).
 | Musculoskeletal | 4,935 | 9.5% | 0.84× | 8.4% |
 
 *Not shown: Missing diagnosis (n=20).*
+
 Rates ranged from 9.5% (Musculoskeletal) to 13.1% (Diabetes), a much narrower spread than for prior stays (8.6% to 31.4%). Circulatory's rate was close to average (11.7%), but it accounted for 30.7% of eligible readmissions because it made up 29.9% of encounters. At first eligible encounter, Diabetes fell from 13.1% to 9.1%, and from 1.15× to 1.02× the overall rate. This suggests that repeat encounters contribute to its higher encounter-level rate.
 
 ## Finding 3: Discharge destination
@@ -102,6 +103,7 @@ Rates ranged from 9.5% (Musculoskeletal) to 13.1% (Diabetes), a much narrower sp
 | Home | 60,234 | 9.3% | 0.82× | 6.9% |
 
 *\*Small group (under 1,000 encounters); interpret with caution. Not shown: Other (n=49).*
+
 Rates rose with the level of care after discharge, from 9.3% (Home) to 18.5% (Transferred), about 2×. The pattern held at first eligible encounter, and the gap widened to about 2.4× (6.9% vs. 16.9%). This doesn't show that facilities cause readmissions: sicker patients are more likely to be sent there, and the data can't separate how sick patients were from where they went.
 
 ## Limitations
