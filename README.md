@@ -1,9 +1,18 @@
 # Hospital 30-Day Readmissions Analysis (SQL)
 
-**Status:** In progress. Data profiling, cleaning, headline rates and Finding 1 complete; Findings 2–3 and Power BI dashboard next.
+**Status:** In progress. Data profiling, cleaning, headline rates and Finding 1-3 complete; Excel and Power BI dashboard next.
+
+## Key findings
+- **Prior hospital stays were the strongest signal:** 8.6% of encounters with no prior-year stays were readmitted vs. 31.4% with 4+, about 3.7×.
+- **Where patients went after discharge also mattered:** rates ranged from 9.3% (Home) to 18.5% (Transferred to another hospital), about 2×.
+- **Diagnosis was the weakest signal:** rates ranged only from 9.5% (Musculoskeletal) to 13.1% (Diabetes), about 1.4×.
+- **Takeaway:** prior stays and discharge destination could help flag patients for extra discharge planning and follow-up.
+
+The first two patterns held when each patient was counted only once (first eligible encounter).
 
 ## Business question
 Which encounter characteristics are associated with 30-day readmission among diabetic hospital patients? Readmissions are costly for hospitals and health plans, so identifying higher-risk groups helps target planning for discharge and follow-up care.
+
 ## Data
 - **Diabetes 130-US Hospitals (1999–2008)**, UCI Machine Learning Repository, CC BY 4.0. [https://archive.ics.uci.edu/dataset/296/diabetes+130-us+hospitals+for+years+1999-2008]
 - 101,766 encounters · 71,518 patients · 50 columns. One row = one hospital encounter.
@@ -15,7 +24,7 @@ Which encounter characteristics are associated with 30-day readmission among dia
 flowchart LR
     A[diabetic_data.csv] --> C[(raw_encounters<br/>all text)]
     B[IDS_mapping.csv] --> P[split_mappings.py] --> L[(3 lookup tables)]
-    C --> V[clean_encounters view<br/>types · labels · flags · diag groups]
+    C --> V[clean_encounters view<br/>types · labels · flags · diag groups · discharge groups]
     L --> V
     V --> F[04_findings.sql]
 ```
@@ -64,10 +73,39 @@ Repeat encounters were readmitted at nearly twice the rate of first encounters (
 
 Encounters with no prior-year inpatient stays had an 8.6% 30-day readmission rate (n=66,245), rising steadily to 21.0% with 3 prior stays (n=3,271)   
 and 31.4% with 4+ (n=3,543), 2.75× the overall rate. The gradient held when each patient was counted once (8.1% → 29.3%,                              
-though the top buckets are smaller: n=463 and 433).                                                                                        
+though the top buckets are smaller: n=463 and 433).                                                                                     
+
+## Finding 2: Primary diagnosis group
+| Diagnosis group | Encounters | 30-day rate | vs. overall | First-encounter rate |
+|---|---|---|---|---|
+| Diabetes | 8,661 | 13.1% | 1.15× | 9.1% |
+| Injury | 6,853 | 12.4% | 1.09× | 10.8% |
+| Circulatory | 29,681 | 11.7% | 1.03× | 9.7% |
+| Other | 17,793 | 11.7% | 1.03× | 9.0% |
+| Genitourinary | 5,002 | 11.0% | 0.97× | 9.0% |
+| Neoplasms | 3,131 | 10.9% | 0.96× | 9.1% |
+| Digestive | 9,333 | 10.8% | 0.95× | 8.0% |
+| Respiratory | 13,934 | 10.1% | 0.88× | 7.3% |
+| Musculoskeletal | 4,935 | 9.5% | 0.84× | 8.4% |
+
+*Not shown: Missing diagnosis (n=20).*
+Rates ranged from 9.5% (Musculoskeletal) to 13.1% (Diabetes), a much narrower spread than for prior stays (8.6% to 31.4%). Circulatory's rate was close to average (11.7%), but it accounted for 30.7% of eligible readmissions because it made up 29.9% of encounters. At first eligible encounter, Diabetes fell from 13.1% to 9.1%, and from 1.15× to 1.02× the overall rate. This suggests that repeat encounters contribute to its higher encounter-level rate.
+
+## Finding 3: Discharge destination
+| Discharge group | Encounters | 30-day rate | vs. overall | First-encounter rate |
+|---|---|---|---|---|
+| Transferred to another hospital | 3,462 | 18.5% | 1.62× | 16.9% |
+| Facility (SNF, rehab, long-term care) | 17,285 | 16.0% | 1.41× | 14.8% |
+| Left against medical advice* | 623 | 14.4% | 1.27× | 9.5% |
+| Home with health services | 13,010 | 12.7% | 1.12× | 9.5% |
+| Unknown | 4,680 | 11.8% | 1.03× | 9.2% |
+| Home | 60,234 | 9.3% | 0.82× | 6.9% |
+
+*\*Small group (under 1,000 encounters); interpret with caution. Not shown: Other (n=49).*
+Rates rose with the level of care after discharge, from 9.3% (Home) to 18.5% (Transferred), about 2×. The pattern held at first eligible encounter, and the gap widened to about 2.4× (6.9% vs. 16.9%). This doesn't show that facilities cause readmissions: sicker patients are more likely to be sent there, and the data can't separate how sick patients were from where they went.
 
 ## Limitations
-- Associations, not causes. Prior stays and readmission likely share underlying causes (illness severity, access to care).
+- Associations, not causes. Prior stays, discharge destinations and readmission likely share underlying causes (illness severity, access to care).
 - No date column: "first encounter" assumes encounter IDs increase over time.
 - Diagnosis codes appear without trailing zeros in the source (250.7 = 250.70). Grouping uses the 3-digit category, so it is unaffected.
 - Data is from 1999–2008. Patterns are illustrative, not current benchmarks.
