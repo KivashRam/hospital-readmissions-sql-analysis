@@ -11,6 +11,7 @@
 --   eligibility:       exclude discharge 11,13,14,19,20,21 (expired/hospice)
 --   readmit_30:        1 only when readmitted = '<30'
 --   diag_1 groups:     grouping used in the original paper for this dataset
+--  discharge_group: 30 IDs → 8 groups (Home, Home w/ services, Facility, Transferred, Left AMA, Unknown, Other, Excluded); ELSE 'Unmapped' = tripwire, expect 0
 --   A1C: 83.3% not tested → usable as tested vs. not tested
 --   glucose: 94.7% not tested → not analyzed
 --   diag codes: no trailing zeros in source (e.g., 250.7); grouping uses 3-digit category, unaffected
@@ -91,6 +92,15 @@ SELECT
       	 OR FLOOR(CAST(re.diag_1 AS DECIMAL(6,2))) = 788  THEN 'Genitourinary'
        	 WHEN FLOOR(CAST(re.diag_1 AS DECIMAL(6,2))) BETWEEN 140 AND 239 THEN 'Neoplasms'
          ELSE 'Other' END AS diag_1_group,
+     CASE WHEN re.discharge_disposition_id IN ('11','13','14','19','20','21') THEN 'Excluded'
+     	 WHEN re.discharge_disposition_id = '1' THEN 'Home'
+     	 WHEN re.discharge_disposition_id IN ('6', '8') THEN 'Home with health services'
+     	 WHEN re.discharge_disposition_id IN ('3', '4', '15', '22', '23', '24') THEN 'Facility'
+     	 WHEN re.discharge_disposition_id IN ('2', '5', '10', '27', '28', '29', '30') THEN 'Transferred'
+     	 WHEN re.discharge_disposition_id = '7' THEN 'Left AMA' 
+     	 WHEN re.discharge_disposition_id IN ('18', '25', '26') THEN 'Unknown'
+     	 WHEN re.discharge_disposition_id IN ('9', '12', '16', '17') THEN 'Other'
+      	 ELSE 'Unmapped' END AS discharge_group,
 	at.description AS admission_type_desc,
 	asi.description AS source_desc,
 	dd.description AS discharge_desc
@@ -146,11 +156,22 @@ SELECT diag_1_group,
 FROM clean_encounters
 GROUP BY diag_1_group
 ORDER BY n DESC;
+
 -- circulatory is largest group at 29.9%, diabetes as primary diagnosis is only 8.6%
 -- while other at 17.9%, respiratory at 14.2%, digestive at 9.3%, genitourinary at 5%,
 -- musculoskeletal at 4.9%, neoplasms 3.4% and injury 6.9% and 21 missing in total
 -- Sum is 101,766 confirmed 
 
+SELECT discharge_group, COUNT(*)
+FROM clean_encounters
+GROUP BY discharge_group;
+-- Home 60,234 | Facility 17,285 | Home w/ services 13,010 | Unknown 4,680 | Transferred 3,462 
+-- | Excluded 2,423 | Left AMA 623 | Other 49 → sum 101,766
+-- Excluded cross check
+SELECT COUNT(*)
+FROM clean_encounters
+WHERE is_eligible = 0;
+-- 2,423 (matches Excluded)
 SELECT ROUND(100.0 * AVG(readmit_30), 1) AS eligible_rate
 FROM clean_encounters
 WHERE is_eligible = 1;
@@ -207,3 +228,5 @@ WHERE re.discharge_disposition_id = '11'
 -- 6. Spot-check:                       5 rows reviewed  ✓
 -- 7. Eligible 30-day rate:             11.4%
 -- 8. 83.3% of encounters had no A1C test, and 94.7% had no glucose test ✓
+-- 9. discharge_group totals:          sum = 101,766, no 'Unmapped' rows  ✓
+-- 10. Excluded = is_eligible 0:       2,423 = 2,423  ✓
