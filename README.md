@@ -1,6 +1,6 @@
-# Hospital 30-Day Readmissions Analysis (SQL)
+# Hospital 30-Day Readmissions Analysis (SQL,Excel, Power BI)
 
-**Status:** In progress. Data profiling, cleaning, headline rates, Findings 1-3 and Excel complete; Power BI dashboard next.
+**Status:** Complete. Data profiling, cleaning, headline rates, Findings 1-3, Excel check and Power BI dashboard.
 
 ## Key findings
 - **Prior hospital stays were the strongest signal:** 8.6% of encounters with no prior-year stays were readmitted vs. 31.4% with 4+, about 3.7×.
@@ -10,6 +10,7 @@
 
 The first two patterns held when each patient was counted only once (first eligible encounter).
 
+![Power BI dashboard: 30-day readmission rates by prior stays, diagnosis and discharge group](images/powerbi_dashboard.png)
 ## Business question
 Which encounter characteristics are associated with 30-day readmission among diabetic hospital patients? Readmissions are costly for hospitals and health plans, so identifying higher-risk groups helps target planning for discharge and follow-up care.
 
@@ -122,6 +123,6 @@ Rates rose with the level of care after discharge, from 9.3% (Home) to 18.5% (Tr
 1. Download the dataset from UCI into `data/raw/`.
 2. `python3 scripts/split_mappings.py` (creates `data/lookups/`)
 3. In MySQL, run `sql/01_setup.sql` → `04_findings.sql` in order (import steps noted in 01).
-
+4. `05` and `06` export the data for Excel and Power BI.
 ## Tools
 MySQL · DBeaver · Python (csv, pathlib) · Excel · Power BI (in progress)
