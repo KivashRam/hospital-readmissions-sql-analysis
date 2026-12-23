@@ -51,13 +51,11 @@ Every step is checked: row counts after every join, text-to-number conversions v
 with regex before casting, cleaned labels reconciled against raw counts, and every
 results table's totals checked against the cohort (e.g., 99,343 encounters / 11,314 readmissions).
 
-
-I independently rebuilt the headline rates and Finding 1 in Excel. Beginning with the cleaned export file, I recalculated the 30-day readmission, eligibility, prior inpatient stay and first-encounter flags with formulas. They were summarized into three pivot tables and all nine matched the results from the SQL results. 
+I independently rebuilt the headline rates and Finding 1 in Excel. Beginning with the cleaned export file, I recalculated the 30-day readmission, eligibility, prior inpatient stay and first-encounter flags with formulas. They were summarized into three pivot tables and all nine measures matched the SQL results. 
 
 ![SQL vs. Excel comparison: all nine measures match](images/Excel_check_comparison.png)
 
 [View the Excel pivots](images/Excel_check_pivots.png)
-
 
 ## Headline results
 | Measure | 30-day rate | n |
