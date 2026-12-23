@@ -1,6 +1,6 @@
 # Hospital 30-Day Readmissions Analysis (SQL)
 
-**Status:** In progress. Data profiling, cleaning, headline rates and Findings 1-3 complete; Excel and Power BI dashboard next.
+**Status:** In progress. Data profiling, cleaning, headline rates, Findings 1-3 and Excel complete; Power BI dashboard next.
 
 ## Key findings
 - **Prior hospital stays were the strongest signal:** 8.6% of encounters with no prior-year stays were readmitted vs. 31.4% with 4+, about 3.7×.
@@ -50,6 +50,14 @@ flowchart LR
 Every step is checked: row counts after every join, text-to-number conversions validated
 with regex before casting, cleaned labels reconciled against raw counts, and every
 results table's totals checked against the cohort (e.g., 99,343 encounters / 11,314 readmissions).
+
+
+I independently rebuilt the headline rates and Finding 1 in Excel. Beginning with the cleaned export file, I recalculated the 30-day readmission, eligibility, prior inpatient stay and first-encounter flags with formulas. They were summarized into three pivot tables and all nine matched the results from the SQL results. 
+
+![SQL vs. Excel comparison: all nine measures match](images/excel_check_comparison.png)
+
+[View the Excel pivots](images/excel_check_pivots.png)
+
 
 ## Headline results
 | Measure | 30-day rate | n |
@@ -118,4 +126,4 @@ Rates rose with the level of care after discharge, from 9.3% (Home) to 18.5% (Tr
 3. In MySQL, run `sql/01_setup.sql` → `04_findings.sql` in order (import steps noted in 01).
 
 ## Tools
-MySQL · DBeaver · Python (csv, pathlib) · Excel and Power BI (in progress)
+MySQL · DBeaver · Python (csv, pathlib) · Excel · Power BI (in progress)
