@@ -3,7 +3,7 @@
 **Status:** Complete. Data profiling, cleaning, headline rates, Findings 1-3, Excel check and Power BI dashboard.
 
 ## Key findings
-- **Prior hospital stays were the strongest signal:** 8.6% of encounters with no prior-year stays were readmitted vs. 31.4% with 4+, about 3.7×.
+- **Prior hospital stays were the strongest signal:** 8.6% of encounters with no prior-year stays were readmitted vs. 31.4% with 4+, about 3.7× the rate for patients with no prior stays.
 - **Where patients went after discharge also mattered:** rates ranged from 9.3% (Home) to 18.5% (Transferred to another hospital), about 2×.
 - **Diagnosis was the weakest signal:** rates ranged only from 9.5% (Musculoskeletal) to 13.1% (Diabetes), about 1.4×.
 - **Takeaway:** prior stays and discharge destination could help flag patients for extra discharge planning and follow-up.
